@@ -55,7 +55,17 @@ func ensureEffectiveGraphWithRoots(ctx context.Context, root string, module v1.M
 	if refresh {
 		loader.pins = nil
 	}
-	pass, err := loader.resolve(ctx, module)
+	var pass resolutionPass
+	var reused bool
+	if !refresh && localPath == nil && len(existing.Modules) == 0 && len(hints) == 0 {
+		pass, reused, err = replacementLockedPass(ctx, module, locals, remote)
+		if err != nil {
+			return graph, fmt.Errorf("replacementLockedPass: %w", err)
+		}
+	}
+	if !reused {
+		pass, err = loader.resolve(ctx, module)
+	}
 	if err != nil {
 		return graph, fmt.Errorf("module %s: %w", module.Name, err)
 	}
