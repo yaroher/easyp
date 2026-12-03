@@ -27,6 +27,7 @@ const (
 	importNotUsed            = "./../../testdata/import_used/not_used.proto"
 	noLintBufComment         = "./../../testdata/no_lint/no_lint_buf_comment.proto"
 	noLintEasypComment       = "./../../testdata/no_lint/no_lint_easyp_comment.proto"
+	qualifiedProto           = "./../../testdata/qualified/v1/qualified.proto"
 )
 
 func start(t testing.TB) (*require.Assertions, map[string]core.ProtoInfo) {
@@ -49,6 +50,7 @@ func start(t testing.TB) (*require.Assertions, map[string]core.ProtoInfo) {
 		importNotUsed:            parseFile(t, assert, importNotUsed),
 		noLintBufComment:         parseFile(t, assert, noLintBufComment),
 		noLintEasypComment:       parseFile(t, assert, noLintEasypComment),
+		qualifiedProto:           parseFile(t, assert, qualifiedProto),
 	}
 
 	return assert, protos

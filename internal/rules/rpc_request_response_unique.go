@@ -22,17 +22,22 @@ func (r *RPCRequestResponseUnique) Validate(protoInfo core.ProtoInfo) ([]core.Is
 	var res []core.Issue
 	var messages []string
 
+	pkg := ""
+	if packages := protoInfo.Info.ProtoBody.Packages; len(packages) > 0 {
+		pkg = packages[0].Name
+	}
+
 	for _, service := range protoInfo.Info.ProtoBody.Services {
 		for _, rpc := range service.ServiceBody.RPCs {
-			if !lo.Contains(messages, rpc.RPCRequest.MessageType) {
-				messages = append(messages, rpc.RPCRequest.MessageType)
-			} else {
-				res = core.AppendIssue(res, r, rpc.Meta.Pos, rpc.RPCRequest.MessageType, rpc.Comments)
-			}
-			if !lo.Contains(messages, rpc.RPCResponse.MessageType) {
-				messages = append(messages, rpc.RPCResponse.MessageType)
-			} else {
-				res = core.AppendIssue(res, r, rpc.Meta.Pos, rpc.RPCResponse.MessageType, rpc.Comments)
+			for _, reference := range []string{rpc.RPCRequest.MessageType, rpc.RPCResponse.MessageType} {
+				name := messageFullName(pkg, reference)
+				if lo.Contains(messages, name) {
+					res = core.AppendIssue(res, r, rpc.Meta.Pos, reference, rpc.Comments)
+
+					continue
+				}
+
+				messages = append(messages, name)
 			}
 		}
 	}

@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package qualified.v1;
+
+service QualifiedService {
+  rpc Save(qualified.v1.SaveRequest) returns (.qualified.v1.SaveResponse) {}
+  rpc Load(LoadRequest) returns (qualified.v1.SaveResponse) {}
+}
+
+message SaveRequest {}
+
+message SaveResponse {}
+
+message LoadRequest {}

@@ -21,7 +21,7 @@ func (r *RPCResponseStandardName) Validate(protoInfo core.ProtoInfo) ([]core.Iss
 
 	for _, service := range protoInfo.Info.ProtoBody.Services {
 		for _, rpc := range service.ServiceBody.RPCs {
-			if rpc.RPCResponse.MessageType != rpc.RPCName+"Response" && rpc.RPCResponse.MessageType != service.ServiceName+rpc.RPCName+"Response" {
+			if name := messageName(rpc.RPCResponse.MessageType); name != rpc.RPCName+"Response" && name != service.ServiceName+rpc.RPCName+"Response" {
 				res = core.AppendIssue(res, r, rpc.Meta.Pos, rpc.RPCResponse.MessageType, rpc.Comments)
 			}
 		}
