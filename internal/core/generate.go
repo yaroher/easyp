@@ -323,7 +323,7 @@ func collectFileDescriptors(files linker.Files) ([]*descriptorpb.FileDescriptorP
 		}
 		descriptors = append(descriptors, protoutil.ProtoFromFileDescriptor(file))
 		processed[name] = true
-		if dependency {
+		if dependency && !strings.HasPrefix(name, "google/protobuf/") {
 			dependencies = append(dependencies, name)
 		}
 	}

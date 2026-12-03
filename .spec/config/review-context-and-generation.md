@@ -58,7 +58,9 @@ to expect accidental execution of an unselected command plugin.
 
 The v0 setting is restored under its original YAML spelling, with_imports.
 It defaults to false and applies to the individual plugin only. When true,
-FileToGenerate includes the transitive dependency descriptors exactly once.
+FileToGenerate includes the transitive dependency descriptors exactly once,
+except the well-known types under google/protobuf/: every protobuf runtime ships
+them, so generating them again would duplicate the runtime's own types.
 It is independent of descriptor export's include_imports flag. Other plugins
 still receive imports as descriptors for linking, without generating them.
 

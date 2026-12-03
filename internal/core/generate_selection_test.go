@@ -39,3 +39,24 @@ func TestPrepareGenerationFilesKeepsClosureAndPluginSelections(t *testing.T) {
 	_, err = app.PrepareGeneration(t.Context(), root)
 	require.Error(t, err)
 }
+
+func TestWithImportsSkipsWellKnownTypes(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	writeGenerationSources(t, root, map[string]string{
+		"shared.proto": "syntax=\"proto3\"; package shared; message Shared {}",
+		"api/first.proto": "syntax=\"proto3\"; package api; import \"shared.proto\"; import \"google/protobuf/empty.proto\";" +
+			" message First { shared.Shared item=1; google.protobuf.Empty none=2; }",
+	})
+	executor := &captureExecutor{}
+	app := New(Options{Logger: logger.NewNop(), Inputs: Inputs{InputFilesDir: []InputFilesDir{{Root: ".", Path: "."}}}, Plugins: []Plugin{
+		{Source: PluginSource{Name: "custom-plugin"}, WithImports: true},
+	}})
+	app.localExecutor = executor
+	plan, err := app.PrepareGenerationFiles(t.Context(), root, []string{"api/first.proto"})
+	require.NoError(t, err)
+	require.NoError(t, plan.Execute(t.Context()))
+	require.Len(t, executor.requests, 1)
+	assert.ElementsMatch(t, []string{"api/first.proto", "shared.proto"}, executor.requests[0].FileToGenerate)
+	assert.Contains(t, descriptorNames(executor.requests[0].ProtoFile), "google/protobuf/empty.proto")
+}
